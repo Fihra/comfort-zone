@@ -59,8 +59,12 @@ const directionalLight = new THREE.DirectionalLight( 0xffffff, 1.5 );
 directionalLight.position.set(10, 10, 0);
 scene.add( directionalLight );
 
-const helper = new THREE.DirectionalLightHelper( directionalLight, 5 );
-scene.add( helper );
+const secondLight = new THREE.DirectionalLight(0x004b63, 1.5);
+secondLight.position.set(0, 6, 35);
+scene.add(secondLight);
+
+// const helper = new THREE.DirectionalLightHelper( secondLight, 5 );
+// scene.add( helper );
 
 const planeGeo = new THREE.PlaneGeometry(15, 15, 15, 15);
 const planeMaterial = new THREE.MeshStandardMaterial({
@@ -91,6 +95,10 @@ for(let i = 0; i < 100; i++){
     new THREE.ConeGeometry(1, 2, 2),
     new THREE.MeshStandardMaterial({ color: 0x87F567})
   )
+  const randomInterval = Math.round(Math.random(1, 10) * 10);
+  // console.log(randomInterval);
+  leaf.name = "leaves";
+  leaf.mySpeed = randomInterval;
   leaf.position.set(0, 3, 0);
   tree.add(leaf);
 
@@ -136,14 +144,38 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 const clock = new THREE.Clock();
 let lastElapsedTime = 0;
 
+
+
+
+const planeCenter = new THREE.Vector3(0, 0, 0);
+secondLight.target.position.copy(planeCenter);
+scene.add(secondLight.target);
+
 renderer.setAnimationLoop(() => {
   const elapsedTime = clock.getElapsedTime();
+  const radius = 10;
   const deltaTime = elapsedTime - lastElapsedTime;
+  const speed = elapsedTime / 2;
   lastElapsedTime = elapsedTime;
 
   // Animate cube
   cube.rotation.y = Math.sin(elapsedTime / 10);
   cube.rotation.z = elapsedTime / 2;
+
+  for(let t of trees){
+    
+    const leaf = t.getObjectByName("leaves");
+    // console.log("leaf: ", leaf);
+    leaf.rotation.y = (elapsedTime / leaf.mySpeed);
+    // leaf.rotation.z = Math.sin(elapsedTime / 2);
+  }
+
+  secondLight.position.x = Math.cos(speed) * radius;
+  secondLight.position.z = Math.sin(speed) * radius;
+  secondLight.position.y = 6;
+
+  secondLight.target.position.copy(planeCenter);
+
 
   // Update controls
   controls.update();
